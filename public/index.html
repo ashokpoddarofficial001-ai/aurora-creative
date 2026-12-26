@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aurora Creative — Client Portal &amp; Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #D9C396 0%, #E7D6B3 50%, #D4BC8B 100%);
+      color: #1F1B16;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .font-display { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+    .app-shell { background: #FCF8F0; box-shadow: 0 24px 60px -18px rgba(74, 56, 24, 0.28); border: 1px solid rgba(184, 150, 72, 0.22); }
+    .sand-kpi { background: linear-gradient(160deg, #F6EDDA 0%, #F0E4C8 100%); border: 1px solid #E5D7B9; box-shadow: 0 4px 16px -8px rgba(74, 56, 24, 0.16); }
+    .cream-card { background: #FFFDF9; border: 1px solid #EAE0CA; box-shadow: 0 4px 18px -10px rgba(74, 56, 24, 0.14); }
+    .sidebar-btn { position: relative; color: #6D6353; transition: all 0.15s ease; }
+    .sidebar-btn:hover { background: rgba(255, 253, 249, 0.55); color: #1F1B16; }
+    .sidebar-btn.active { background: #FCF8F0; color: #1F1B16; font-weight: 600; box-shadow: 0 2px 8px rgba(74, 56, 24, 0.08); }
+    .sidebar-btn.active::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3.5px; border-radius: 0 4px 4px 0; background: #B89648; }
+    .btn-ochre { background: linear-gradient(135deg, #B89648 0%, #9E7C31 100%); color: #FFFFFF; transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease; }
+    .btn-ochre:hover { opacity: 0.96; box-shadow: 0 8px 20px -6px rgba(158, 124, 49, 0.5); transform: translateY(-1px); }
+    .btn-ink { background: #1F1B16; color: #FCF8F0; transition: background-color 0.15s ease, transform 0.15s ease; }
+    .btn-ink:hover { background: #352E25; transform: translateY(-1px); }
+    .btn-wa { background: #1F8A4C; color: #FFFFFF; transition: background-color 0.15s ease; }
+    .btn-wa:hover { background: #18703D; }
+    @media print {
+      body * { visibility: hidden; }
+      #receipt-printable, #receipt-printable * { visibility: visible; }
+      #receipt-printable { position: fixed; inset: 0; background: #ffffff !important; color: #1F1B16 !important; padding: 32px; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5 lg:p-8 flex items-center justify-center">
+
+  <!-- 1. CLIENT PANEL -->
+  <div id="view-client" class="w-full max-w-4xl app-shell rounded-3xl overflow-hidden">
+    <div class="bg-[#F1E7CF] border-b border-[#E5D7B9] px-5 sm:px-8 py-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#B89648] text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="font-display text-base sm:text-lg font-extrabold text-[#1F1B16] leading-tight">Aurora Creative</h1>
+          <p class="text-[11px] font-medium text-[#6D6353]">Client Project Submission Portal</p>
+        </div>
+      </div>
+      <button type="button" id="open-admin-login-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#FFFDF9] border border-[#DFD2B5] text-[#1F1B16] hover:bg-[#F6EDDA] transition shadow-sm">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#A38035]"></i>
+        <span>Admin Login</span>
+      </button>
+    </div>
+
+    <div class="p-5 sm:p-8 lg:p-10">
+      <div id="client-form-wrapper">
+        <div class="mb-7">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F5ECDA] border border-[#E5D7B9] text-[#8E6F2B] text-[11px] font-semibold">Simple 3-Step Submission • Safe &amp; Private</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#1F1B16] mt-3">Submit Your Project Details</h2>
+          <p class="text-sm text-[#6D6353] mt-1">Apna editor chunein, project details bharein, aur payment proof upload karein.</p>
+        </div>
+
+        <form id="client-submit-form" class="space-y-6">
+          <div class="cream-card rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-[#F1E7CF] text-[#8E6F2B] font-display font-bold text-xs flex items-center justify-center border border-[#DFD2B5]">1</span>
+                <h3 class="text-sm sm:text-base font-bold text-[#1F1B16]">Editor Name</h3>
+              </div>
+              <div class="inline-flex rounded-xl bg-[#F5ECDA] p-0.5 border border-[#E5D7B9] text-[11px]">
+                <button type="button" id="client-mode-select" class="px-2.5 py-1 rounded-lg font-semibold bg-[#1F1B16] text-white transition">List se chunein</button>
+                <button type="button" id="client-mode-new" class="px-2.5 py-1 rounded-lg font-medium text-[#6D6353] hover:text-[#1F1B16] transition">+ Naya Editor</button>
+              </div>
+            </div>
+            <div id="client-existing-editor-wrap">
+              <label for="client-editor-select" class="block text-xs font-medium text-[#6D6353] mb-1.5">Select Editor *</label>
+              <select id="client-editor-select" class="w-full bg-[#FCF8F0] border border-[#E2D5B8] rounded-xl px-4 py-3 text-sm font-medium text-[#1F1B16] focus:bg-white focus:outline-none focus:border-[#B89648]"></select>
+            </div>
+            <div id="client-new-editor-wrap" class="hidden grid sm:grid-cols-2 gap-3">
+              <div>
+                <label for="client-new-editor-name" class="block text-xs font-medium text-[#6D6353] mb-1.5">Editor Full Name *</label>
+                <input id="client-new-editor-name" type="text" placeholder="e.g. Aman Verma" class="w-full bg-[#FCF8F0] border border-[#E2D5B8] rounded-xl px-4 py-2.5 text-sm text-[#1F1B16] focus:bg-white focus:outline-none focus:border-[#B89648]" />
+              </div>
+              <div>
+                <label for="client-new-editor-phone" class="block text-xs font-medium text-[#6D6353] mb-1.5">Editor WhatsApp Number (Optional)</label>
+                <input id="client-new-editor-phone" type="tel" placeholder="e.g. 919876543210" class="w-full bg-[#FCF8F0] border border-[#E2D5B8] rounded-xl px-4 py-2.5 text-sm text-[#1F1B16] focus:bg-white focus:outline-none focus:border-[#B89648]" />
+              </div>
+            </div>
+          </div>
+
+          <div class="cream-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center gap-2.5 mb-1">
+              <span class="w-7 h-7 rounded-full bg-[#F1E7CF] text-[#8E6F2B] font-display font-bold text-xs flex items-center justify-center border border-[#DFD2B5]">2</span>
+              <h3 class="text-sm sm:text-base font-bold text-[#1F1B16]">Project Details</h3>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label for="c-client-name" class="block text-xs font-medium text-[#6D6353] mb-1.5">Your Name / Brand *</label>
+                <input id="c-client-name" type="text" required placeholder="e.g. Rahul Sharma" class="w-full bg-[#FCF8F0] border border-[#E2D5B8] rounded-xl px-4 py-2.5 text-sm text-[#1F1B16] focus:bg-white focus:outline-none focus:border-[#B89648]" />
+              </div>
+              <div>
+                <label for="c-amount" class="block text-xs font-medium text-[#6D6353] mb-1.5">Total Project Amount (₹) *</label>
+                <input id="c-amount" type="number" min="100" step="1" required placeholder="10000" class="w-full bg-[#FCF8F0] border border-[#E2D5B8] rounded-xl px-4 py-2.5 text-sm font-semibold text-[#1F1B16] focus:bg-white focus:outline-none focus:border-[#B89648]" />
+              </div>
+            </div>
+            <div>
+              <label for="c-project-title" class="block text-xs font-medium text-[#6D6353] mb-1.5">Project Name *</label>
+              <input id="c-project-title" type="text" required placeholder="e.g. Instagram Reel Editing" class="w-full bg-[#FCF8F0] border border-[#E2D5B8] rounded-xl px-4 py-2.5 text-sm text-[#1F1B16] focus:bg-white focus:outline-none focus:border-[#B89648]" />
+            </div>
+            <div>
+              <label for="c-project-desc" class="block text-xs font-medium text-[#6D6353] mb-1.5">Video / Design Work Details *</label>
+              <textarea id="c-project-desc" rows="3" required placeholder="Describe editing style, duration, reference links, deadline..." class="w-full bg-[#FCF8F0] border border-[#E2D5B8] rounded-xl px-4 py-2.5 text-sm text-[#1F1B16] focus:bg-white focus:outline-none focus:border-[#B89648]"></textarea>
+            </div>
+          </div>
+
+          <div class="cream-card rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center gap-2.5 mb-3">
+              <span class="w-7 h-7 rounded-full bg-[#F1E7CF] text-[#8E6F2B] font-display font-bold text-xs flex items-center justify-center border border-[#DFD2B5]">3</span>
+              <h3 class="text-sm sm:text-base font-bold text-[#1F1B16]">Payment Proof</h3>
+            </div>
+            <label for="c-proof-input" class="block cursor-pointer rounded-2xl border-2 border-dashed border-[#D8C7A2] bg-[#FCF8F0] hover:bg-[#F5ECDA]/60 transition p-6 text-center">
+              <input id="c-proof-input" type="file" accept="image/*,.pdf" class="hidden" />
+              <div class="w-11 h-11 mx-auto rounded-xl bg-[#F1E7CF] text-[#8E6F2B] flex items-center justify-center mb-2.5">
+                <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+              </div>
+              <div class="text-sm font-semibold text-[#1F1B16]">Upload Payment Screenshot or Receipt</div>
+              <div id="c-proof-status" class="text-xs text-[#6D6353] mt-1">PNG, JPG, or PDF — click to attach</div>
+            </label>
+            <div id="c-proof-preview-wrap" class="hidden mt-3 flex items-center gap-3 p-2.5 rounded-xl bg-[#F5ECDA] border border-[#E5D7B9]">
+              <img id="c-proof-thumb" src="" alt="Preview" class="w-12 h-12 rounded-lg object-cover border border-[#DFD2B5] hidden" />
+              <div class="flex-1 min-w-0">
+                <div id="c-proof-filename" class="text-xs font-semibold text-[#1F1B16] truncate"></div>
+                <div class="text-[11px] text-[#1F8A4C] font-medium">Ready to submit</div>
+              </div>
+              <button type="button" id="c-proof-remove" class="text-xs font-semibold text-rose-700 hover:underline px-2">Remove</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+            <p class="text-xs text-[#6D6353] flex items-center gap-1.5">
+              <i data-lucide="lock" class="w-3.5 h-3.5 text-[#A38035]"></i>
+              Your submission is sent privately to Aurora Creative Admin only.
+            </p>
+            <button type="submit" id="c-submit-btn" class="btn-ochre px-7 py-3 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>Submit Project</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div id="client-success-wrapper" class="hidden py-8 text-center max-w-lg mx-auto">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-[#E6F4EC] border border-[#B8DFC8] text-[#1F8A4C] flex items-center justify-center mb-5">
+          <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+        </div>
+        <h2 class="font-display text-2xl font-extrabold text-[#1F1B16]">Project Submitted!</h2>
+        <p class="text-sm text-[#6D6353] mt-2">Aapka project safely Aurora Creative ko receive ho gaya hai.</p>
+        <div id="client-receipt-summary" class="mt-6 sand-kpi rounded-2xl p-5 text-left text-sm space-y-2"></div>
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button type="button" id="client-print-receipt-btn" class="btn-ink px-5 py-2.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-4 h-4"></i><span>Print Receipt</span>
+          </button>
+          <button type="button" id="client-submit-another-btn" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-[#FFFDF9] border border-[#DFD2B5] text-[#1F1B16] hover:bg-[#F5ECDA]">Submit Another Project</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. ADMIN LOGIN -->
+  <div id="view-admin-login" class="hidden w-full max-w-md app-shell rounded-3xl overflow-hidden">
+    <div class="bg-[#F1E7CF] border-b border-[#E5D7B9] px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-[#B89648] text-white flex items-center justify-center"><i data-lucide="shield-check" class="w-4 h-4"></i></div>
+        <div class="font-display font-bold text-[#1F1B16] text-sm">Admin Secure Login</div>
+      </div>
+      <button type="button" id="back-to-client-btn" class="text-xs font-semibold text-[#6D6353] hover:text-[#1F1B16]">← Client Form</button>
+    </div>
+    <form id="admin-login-form" class="p-6 sm:p-8 space-y-4">
+      <div>
+        <h2 class="font-display text-xl font-extrabold text-[#1F1B16]">Aurora Creative Admin</h2>
+        <p class="text-xs text-[#6D6353] mt-1">Sign in with your verified admin email and password.</p>
+      </div>
+      <div>
+        <label for="login-email" class="block text-xs font-semibold text-[#5C5345] mb-1.5">Admin Email</label>
+        <input id="login-email" type="email" required placeholder="admin@auroracreative.in" class="w-full bg-[#FFFDF9] border border-[#E2D5B8] rounded-xl px-3.5 py-2.5 text-sm text-[#1F1B16] focus:outline-none focus:border-[#B89648]" />
+      </div>
+      <div>
+        <label for="login-password" class="block text-xs font-semibold text-[#5C5345] mb-1.5">Password</label>
+        <input id="login-password" type="password" required placeholder="••••••••" class="w-full bg-[#FFFDF9] border border-[#E2D5B8] rounded-xl px-3.5 py-2.5 text-sm text-[#1F1B16] focus:outline-none focus:border-[#B89648]" />
+      </div>
+      <button type="submit" class="w-full btn-ochre py-2.5 rounded-xl text-sm font-bold">Unlock Admin Panel</button>
+    </form>
+  </div>
+
+  <!-- 3. ADMIN PANEL -->
+  <div id="view-admin" class="hidden w-full max-w-[1280px] app-shell rounded-3xl overflow-hidden flex flex-col md:flex-row min-h-[720px]">
+    <aside class="md:w-28 lg:w-44 bg-[#F1E7CF] border-b md:border-b-0 md:border-r border-[#E4D5B5] flex md:flex-col items-center md:items-stretch justify-between p-2.5 md:p-3.5 gap-2 shrink-0 no-print">
+      <div class="flex md:flex-col items-center gap-2 md:mb-4">
+        <div class="w-11 h-11 rounded-2xl bg-[#B89648] text-white flex items-center justify-center shadow-sm"><i data-lucide="wallet" class="w-5 h-5"></i></div>
+        <div class="hidden lg:block text-center">
+          <div class="font-display text-xs font-extrabold text-[#1F1B16]">Aurora Creative</div>
+          <div class="text-[10px] text-[#6D6353]">Admin Panel</div>
+        </div>
+      </div>
+      <nav class="flex md:flex-col gap-1 overflow-x-auto w-full">
+        <button type="button" data-admin-nav="dashboard" class="sidebar-btn active flex flex-col lg:flex-row items-center gap-1 lg:gap-2.5 px-3 py-2.5 rounded-xl text-[11px] lg:text-xs font-medium shrink-0"><i data-lucide="layout-grid" class="w-4 h-4"></i><span>Dashboard</span></button>
+        <button type="button" data-admin-nav="projects" class="sidebar-btn flex flex-col lg:flex-row items-center gap-1 lg:gap-2.5 px-3 py-2.5 rounded-xl text-[11px] lg:text-xs font-medium shrink-0"><i data-lucide="folder-kanban" class="w-4 h-4"></i><span>Projects</span></button>
+        <button type="button" data-admin-nav="editors" class="sidebar-btn flex flex-col lg:flex-row items-center gap-1 lg:gap-2.5 px-3 py-2.5 rounded-xl text-[11px] lg:text-xs font-medium shrink-0"><i data-lucide="users" class="w-4 h-4"></i><span>Editors</span></button>
+        <button type="button" data-admin-nav="payments" class="sidebar-btn flex flex-col lg:flex-row items-center gap-1 lg:gap-2.5 px-3 py-2.5 rounded-xl text-[11px] lg:text-xs font-medium shrink-0"><i data-lucide="credit-card" class="w-4 h-4"></i><span>Payments</span></button>
+        <button type="button" data-admin-nav="settings" class="sidebar-btn flex flex-col lg:flex-row items-center gap-1 lg:gap-2.5 px-3 py-2.5 rounded-xl text-[11px] lg:text-xs font-medium shrink-0"><i data-lucide="settings" class="w-4 h-4"></i><span>Settings</span></button>
+      </nav>
+      <div class="hidden md:flex flex-col gap-1.5 pt-4 border-t border-[#E2D3B2]">
+        <button type="button" id="sidebar-client-view-btn" class="sidebar-btn flex flex-col lg:flex-row items-center gap-1 lg:gap-2 px-3 py-2 rounded-xl text-[11px] lg:text-xs font-medium"><i data-lucide="external-link" class="w-4 h-4"></i><span>Client Form</span></button>
+        <button type="button" id="admin-logout-btn" class="sidebar-btn flex flex-col lg:flex-row items-center gap-1 lg:gap-2 px-3 py-2 rounded-xl text-[11px] lg:text-xs font-medium text-rose-700"><i data-lucide="log-out" class="w-4 h-4"></i><span>Logout</span></button>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="px-5 sm:px-7 py-4 border-b border-[#EAE0CA] bg-[#FCF8F0] flex items-center justify-between gap-4 no-print">
+        <div class="flex flex-wrap items-baseline gap-2.5">
+          <h1 id="admin-page-title" class="font-display text-lg sm:text-xl font-extrabold text-[#1F1B16]">Aurora Dashboard</h1>
+          <span class="text-[#C8B998] hidden sm:inline">|</span>
+          <span id="admin-today-date" class="text-xs font-medium text-[#7A6F5D]"></span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button type="button" data-admin-nav="settings" class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl hover:bg-[#F1E7CF] transition">
+            <span class="hidden sm:inline text-xs font-semibold text-[#1F1B16]" id="header-admin-email">Admin</span>
+            <span class="w-7 h-7 rounded-full bg-[#F1E7CF] border border-[#DCCCA8] flex items-center justify-center text-[#6D6353]"><i data-lucide="user" class="w-3.5 h-3.5"></i></span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-5 sm:p-7 overflow-y-auto space-y-6">
+        <!-- Dashboard Tab -->
+        <section id="tab-dashboard" class="admin-tab-section space-y-6">
+          <div id="dash-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+          <div class="grid lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 cream-card rounded-2xl p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="font-display text-base font-bold text-[#1F1B16]">Project Volume vs. 20% Commission</h2>
+                  <p class="text-xs text-[#7A6F5D]">Live totals (INR)</p>
+                </div>
+              </div>
+              <div class="relative h-64"><canvas id="revenue-area-chart"></canvas></div>
+            </div>
+            <div class="lg:col-span-5 cream-card rounded-2xl p-5 sm:p-6 flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="font-display text-base font-bold text-[#1F1B16]">Recent Projects</h2>
+                <button type="button" data-admin-nav="projects" class="text-xs font-semibold text-[#A38035] hover:underline">View All</button>
+              </div>
+              <div id="recent-projects-feed" class="divide-y divide-[#EFE6D2] flex-1"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Projects Tab -->
+        <section id="tab-projects" class="admin-tab-section hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-lg font-bold text-[#1F1B16]">All Client Submissions</h2>
+              <p class="text-xs text-[#6D6353]">Inspect details, view uploaded payment proofs, toggle Paid/Pending, or open WhatsApp directly.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="proj-search" type="text" placeholder="Search..." class="bg-[#FFFDF9] border border-[#E2D5B8] rounded-xl px-3.5 py-2 text-xs text-[#1F1B16] w-48" />
+              <select id="proj-status-filter" class="bg-[#FFFDF9] border border-[#E2D5B8] rounded-xl px-3 py-2 text-xs text-[#1F1B16]">
+                <option value="all">All Status</option>
+                <option value="Pending">Pending</option>
+                <option value="Paid">Paid</option>
+              </select>
+            </div>
+          </div>
+          <div class="cream-card rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-[#F5ECDA] text-[11px] uppercase tracking-wider text-[#6D6353] border-b border-[#E5D7B9]">
+                  <tr>
+                    <th class="px-5 py-3.5">Project &amp; Client</th>
+                    <th class="px-4 py-3.5">Editor</th>
+                    <th class="px-4 py-3.5 text-right">Total</th>
+                    <th class="px-4 py-3.5 text-right">20% Comm.</th>
+                    <th class="px-4 py-3.5">Proof</th>
+                    <th class="px-4 py-3.5">Status</th>
+                    <th class="px-5 py-3.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-projects-tbody" class="divide-y divide-[#EFE6D2]"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Editors Tab -->
+        <section id="tab-editors" class="admin-tab-section hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-lg font-bold text-[#1F1B16]">Editor Management</h2>
+              <p class="text-xs text-[#6D6353]">Add, edit, or delete editors and their WhatsApp numbers.</p>
+            </div>
+            <button type="button" id="open-add-editor-btn" class="btn-ochre px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
+              <i data-lucide="user-plus" class="w-4 h-4"></i><span>Add Editor</span>
+            </button>
+          </div>
+          <div id="admin-editors-grid" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- Payments Tab -->
+        <section id="tab-payments" class="admin-tab-section hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-lg font-bold text-[#1F1B16]">20% Commission Payments</h2>
+              <p class="text-xs text-[#6D6353]">Track Paid vs. Pending 20% commissions and export CSV.</p>
+            </div>
+            <button type="button" id="export-csv-btn" class="btn-ink px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5">
+              <i data-lucide="download" class="w-4 h-4"></i><span>Export CSV</span>
+            </button>
+          </div>
+          <div id="payments-summary-cards" class="grid sm:grid-cols-3 gap-4"></div>
+          <div class="cream-card rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-[#F5ECDA] text-[11px] uppercase tracking-wider text-[#6D6353] border-b border-[#E5D7B9]">
+                  <tr>
+                    <th class="px-5 py-3.5">Receipt ID</th>
+                    <th class="px-4 py-3.5">Editor</th>
+                    <th class="px-4 py-3.5">Project</th>
+                    <th class="px-4 py-3.5 text-right">Amount</th>
+                    <th class="px-4 py-3.5 text-right">20% Fee</th>
+                    <th class="px-4 py-3.5">Status</th>
+                    <th class="px-5 py-3.5 text-right">Toggle</th>
+                  </tr>
+                </thead>
+                <tbody id="payments-tbody" class="divide-y divide-[#EFE6D2]"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Settings Tab (REAL SMTP EMAIL OTP + PASSWORD SECURITY) -->
+        <section id="tab-settings" class="admin-tab-section hidden space-y-6 max-w-4xl">
+          <div>
+            <h2 class="font-display text-lg font-bold text-[#1F1B16]">Admin Account &amp; Security Settings</h2>
+            <p class="text-xs text-[#6D6353]">OTP is delivered to your real email via Nodemailer SMTP configured in <code>.env</code>.</p>
+          </div>
+          <div class="grid md:grid-cols-2 gap-5">
+            <div class="cream-card rounded-2xl p-6 space-y-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-display text-base font-bold text-[#1F1B16]">Admin Email</h3>
+                  <p class="text-xs text-[#6D6353] mt-0.5">Current: <span id="settings-current-email" class="font-semibold text-[#1F1B16]"></span></p>
+                </div>
+                <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E6F4EC] text-[#1F8A4C] border border-[#B8DFC8]">Verified</span>
+              </div>
+              <div class="space-y-3">
+                <div>
+                  <label for="new-admin-email" class="block text-xs font-medium text-[#5C5345] mb-1.5">New Email Address</label>
+                  <input id="new-admin-email" type="email" placeholder="owner@yourdomain.com" class="w-full bg-[#FCF8F0] border border-[#E2D5B8] rounded-xl px-3.5 py-2.5 text-sm text-[#1F1B16]" />
+                  <p class="text-[11px] text-[#7A6F5D] mt-1">Temporary/disposable emails are blocked server-side.</p>
+                </div>
+                <button type="button" id="send-otp-btn" class="w-full btn-ochre py-2.5 rounded-xl text-xs font-bold">Send Real Email OTP</button>
+                <div id="otp-verify-box" class="hidden space-y-2.5 pt-3 border-t border-[#EAE0CA]">
+                  <p class="text-[11px] text-[#6D6353]">Enter the 6-digit OTP sent to your inbox:</p>
+                  <div class="flex gap-2">
+                    <input id="otp-code-input" type="text" maxlength="6" placeholder="6-digit OTP" class="flex-1 bg-[#FCF8F0] border border-[#E2D5B8] rounded-xl px-3.5 py-2 text-sm font-mono tracking-widest text-[#1F1B16]" />
+                    <button type="button" id="verify-otp-btn" class="btn-ink px-4 py-2 rounded-xl text-xs font-semibold">Verify OTP</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <form id="change-password-form" class="cream-card rounded-2xl p-6 space-y-4">
+              <div>
+                <h3 class="font-display text-base font-bold text-[#1F1B16]">Change Password</h3>
+                <p class="text-xs text-[#6D6353] mt-0.5">Verify current password to update securely.</p>
+              </div>
+              <div>
+                <label for="old-password" class="block text-xs font-medium text-[#5C5345] mb-1.5">Current Password *</label>
+                <input id="old-password" type="password" required class="w-full bg-[#FCF8F0] border border-[#E2D5B8] rounded-xl px-3.5 py-2.5 text-sm text-[#1F1B16]" />
+              </div>
+              <div>
+                <label for="new-password" class="block text-xs font-medium text-[#5C5345] mb-1.5">New Password (min 8 chars) *</label>
+                <input id="new-password" type="password" minlength="8" required class="w-full bg-[#FCF8F0] border border-[#E2D5B8] rounded-xl px-3.5 py-2.5 text-sm text-[#1F1B16]" />
+              </div>
+              <div>
+                <label for="confirm-password" class="block text-xs font-medium text-[#5C5345] mb-1.5">Confirm New Password *</label>
+                <input id="confirm-password" type="password" minlength="8" required class="w-full bg-[#FCF8F0] border border-[#E2D5B8] rounded-xl px-3.5 py-2.5 text-sm text-[#1F1B16]" />
+              </div>
+              <button type="submit" class="w-full btn-ink py-2.5 rounded-xl text-xs font-bold">Update Admin Password</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODALS -->
+  <div id="whatsapp-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1F1B16]/55 backdrop-blur-sm p-4 no-print">
+    <div class="w-full max-w-lg cream-card rounded-2xl overflow-hidden shadow-2xl">
+      <div class="bg-[#1F8A4C] text-white px-5 py-3.5 flex items-center justify-between">
+        <span class="font-display font-bold text-sm">Send Direct WhatsApp to Editor</span>
+        <button type="button" data-close-modal="whatsapp-modal" class="p-1 hover:bg-white/15 rounded-lg"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-[#F5ECDA] border border-[#E5D7B9] rounded-xl px-3.5 py-2.5">
+          <div>To: <strong id="wa-editor-name"></strong></div>
+          <div class="font-mono font-semibold" id="wa-editor-phone"></div>
+        </div>
+        <textarea id="wa-message-text" rows="10" class="w-full bg-[#FCF8F0] border border-[#E2D5B8] rounded-xl p-3.5 text-xs sm:text-sm text-[#1F1B16]"></textarea>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="wa-copy-btn" class="px-4 py-2 rounded-xl text-xs font-semibold border border-[#E2D5B8] bg-[#FFFDF9]">Copy Message</button>
+          <a id="wa-send-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-wa px-5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">Open WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="proof-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1F1B16]/60 backdrop-blur-sm p-4 no-print">
+    <div class="w-full max-w-lg cream-card rounded-2xl overflow-hidden shadow-2xl">
+      <div class="bg-[#F1E7CF] border-b border-[#E5D7B9] px-5 py-3.5 flex items-center justify-between">
+        <span class="font-display font-bold text-sm">Payment Proof</span>
+        <button type="button" data-close-modal="proof-modal" class="p-1 text-[#6D6353]"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="proof-modal-body" class="p-5 text-center space-y-3"></div>
+    </div>
+  </div>
+
+  <div id="editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1F1B16]/55 backdrop-blur-sm p-4 no-print">
+    <div class="w-full max-w-md cream-card rounded-2xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="editor-modal-title" class="font-display text-base font-bold">Add New Editor</h3>
+        <button type="button" data-close-modal="editor-modal" class="p-1 text-[#6D6353]"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="editor-modal-form" class="space-y-4">
+        <input type="hidden" id="edit-editor-id" />
+        <div>
+          <label for="ed-name" class="block text-xs font-semibold text-[#5C5345] mb-1.5">Editor Name *</label>
+          <input id="ed-name" type="text" required class="w-full bg-[#FCF8F0] border border-[#E2D5B8] rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label for="ed-phone" class="block text-xs font-semibold text-[#5C5345] mb-1.5">WhatsApp Mobile Number *</label>
+          <input id="ed-phone" type="tel" required placeholder="919876543210" class="w-full bg-[#FCF8F0] border border-[#E2D5B8] rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label for="ed-specialty" class="block text-xs font-semibold text-[#5C5345] mb-1.5">Specialty</label>
+          <input id="ed-specialty" type="text" class="w-full bg-[#FCF8F0] border border-[#E2D5B8] rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#F5ECDA] border border-[#E5D7B9] cursor-pointer">
+          <input id="ed-recommended" type="checkbox" checked class="w-4 h-4 accent-[#B89648]" />
+          <span class="text-xs font-semibold">Mark as Recommended Editor</span>
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="editor-modal" class="px-4 py-2 rounded-xl text-xs font-semibold text-[#6D6353]">Cancel</button>
+          <button type="submit" class="btn-ochre px-5 py-2 rounded-xl text-xs font-bold">Save Editor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="receipt-printable" class="hidden"></div>
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <script>
+    const TOKEN_KEY = 'aurora_admin_token';
+    let state = {
+      token: localStorage.getItem(TOKEN_KEY) || '',
+      adminEmail: '',
+      publicEditors: [],
+      editors: [],
+      projects: [],
+      activeAdminTab: 'dashboard',
+      clientEditorMode: 'select',
+      uploadedProofName: '',
+      uploadedProofDataUrl: ''
+    };
+    let revenueChart = null;
+
+    function fmtINR(n) { return '₹' + (Number(n) || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 }); }
+    function escapeHtml(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+    function getEditor(id) { return state.editors.find(e => e.id === id) || { name: 'Unknown Editor', phone: '' }; }
+
+    function showToast(msg, type = 'success') {
+      const wrap = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = { success: 'bg-[#1F1B16] text-[#FCF8F0] border-[#B89648]', info: 'bg-[#B89648] text-white border-[#9E7C31]', error: 'bg-rose-700 text-white border-rose-800' };
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs sm:text-sm font-semibold shadow-xl transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3600);
+    }
+
+    async function api(url, options = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+      if (state.token) headers.Authorization = `Bearer ${state.token}`;
+      const res = await fetch(url, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+      return data;
+    }
+
+    function openModal(id) { const m = document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeModal(id) { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+    function showScreen(name) {
+      document.getElementById('view-client').classList.toggle('hidden', name !== 'client');
+      document.getElementById('view-admin-login').classList.toggle('hidden', name !== 'login');
+      document.getElementById('view-admin').classList.toggle('hidden', name !== 'admin');
+      if (name === 'client') loadPublicEditors();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setClientEditorMode(mode) {
+      state.clientEditorMode = mode;
+      const bSel = document.getElementById('client-mode-select');
+      const bNew = document.getElementById('client-mode-new');
+      const wSel = document.getElementById('client-existing-editor-wrap');
+      const wNew = document.getElementById('client-new-editor-wrap');
+      const input = document.getElementById('client-new-editor-name');
+      if (mode === 'new') {
+        bNew.className = 'px-2.5 py-1 rounded-lg font-semibold bg-[#1F1B16] text-white transition';
+        bSel.className = 'px-2.5 py-1 rounded-lg font-medium text-[#6D6353] transition';
+        wSel.classList.add('hidden'); wNew.classList.remove('hidden'); input.required = true;
+      } else {
+        bSel.className = 'px-2.5 py-1 rounded-lg font-semibold bg-[#1F1B16] text-white transition';
+        bNew.className = 'px-2.5 py-1 rounded-lg font-medium text-[#6D6353] transition';
+        wSel.classList.remove('hidden'); wNew.classList.add('hidden'); input.required = false;
+      }
+    }
+
+    async function loadPublicEditors() {
+      try {
+        const data = await api('/api/editors');
+        state.publicEditors = data.editors || [];
+        const sel = document.getElementById('client-editor-select');
+        const recs = state.publicEditors.filter(e => e.recommended);
+        const others = state.publicEditors.filter(e => !e.recommended);
+        let html = '';
+        if (recs.length) html += `<optgroup label="★ Recommended Editors">` + recs.map(e => `<option value="${escapeHtml(e.id)}">★ ${escapeHtml(e.name)}</option>`).join('') + `</optgroup>`;
+        if (others.length) html += `<optgroup label="Other Editors">` + others.map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)}</option>`).join('') + `</optgroup>`;
+        if (!html) { sel.innerHTML = `<option value="">No editors yet — use "+ Naya Editor"</option>`; setClientEditorMode('new'); }
+        else sel.innerHTML = html;
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function loadAdminData() {
+      try {
+        const [me, list] = await Promise.all([api('/api/admin/me'), api('/api/admin/projects')]);
+        state.adminEmail = me.email;
+        state.projects = list.projects || [];
+        state.editors = list.editors || [];
+        document.getElementById('header-admin-email').textContent = state.adminEmail;
+        document.getElementById('settings-current-email').textContent = state.adminEmail;
+        switchAdminTab(state.activeAdminTab);
+      } catch (err) {
+        state.token = '';
+        localStorage.removeItem(TOKEN_KEY);
+        showScreen('login');
+        showToast(err.message, 'error');
+      }
+    }
+
+    function switchAdminTab(tab) {
+      state.activeAdminTab = tab;
+      document.querySelectorAll('.admin-tab-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('[data-admin-nav]').forEach(b => b.classList.toggle('active', b.dataset.adminNav === tab));
+      if (tab === 'dashboard') renderDashboard();
+      if (tab === 'projects') renderProjectsTable();
+      if (tab === 'editors') renderEditorsGrid();
+      if (tab === 'payments') renderPaymentsTab();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderDashboard() {
+      const totalVol = state.projects.reduce((s, p) => s + Number(p.amount), 0);
+      const totalComm = totalVol * 0.2;
+      const paidComm = state.projects.filter(p => p.status === 'Paid').reduce((s, p) => s + p.amount * 0.2, 0);
+      const pendingComm = totalComm - paidComm;
+      const pct = Math.min(100, Math.round((paidComm / 50000) * 100));
+
+      document.getElementById('dash-kpi-grid').innerHTML = `
+        <div class="sand-kpi rounded-2xl p-5"><div class="text-xs text-[#6D6353]">Total Volume</div><div class="font-display text-2xl font-extrabold mt-1">${fmtINR(totalVol)}</div></div>
+        <div class="sand-kpi rounded-2xl p-5"><div class="text-xs text-[#6D6353]">20% Collected</div><div class="font-display text-2xl font-extrabold mt-1">${fmtINR(paidComm)}</div></div>
+        <div class="cream-card rounded-2xl p-5"><div class="text-xs text-[#6D6353]">Pending 20% Due</div><div class="font-display text-2xl font-extrabold text-[#D98245] mt-1">${fmtINR(pendingComm)}</div></div>
+        <div class="cream-card rounded-2xl p-5"><div class="flex justify-between text-xs text-[#6D6353]"><span>Commission Goal</span><span class="font-bold text-[#1F1B16]">${pct}%</span></div><div class="font-display text-xl font-extrabold mt-1">${fmtINR(totalComm)} / ₹50k</div><div class="w-full h-2 rounded-full bg-[#EFE6D2] mt-2.5 overflow-hidden"><div class="h-full bg-[#B89648]" style="width:${pct}%"></div></div></div>
+      `;
+
+      const recent = state.projects.slice(0, 5);
+      document.getElementById('recent-projects-feed').innerHTML = recent.length
+        ? recent.map(p => `<div class="py-3 flex justify-between items-center gap-3"><div class="min-w-0"><div class="text-xs sm:text-sm font-semibold truncate">${escapeHtml(p.title)}</div><div class="text-[11px] text-[#7A6F5D] truncate">${escapeHtml(p.clientName)} → ${escapeHtml(getEditor(p.editorId).name)}</div></div><div class="text-right shrink-0"><div class="text-xs font-bold">${fmtINR(p.amount * 0.2)}</div><div class="text-[10px] font-semibold ${p.status==='Paid'?'text-[#1F8A4C]':'text-[#D98245]'}">${p.status}</div></div></div>`).join('')
+        : `<div class="py-10 text-center text-xs text-[#7A6F5D]">Abhi koi project nahi hai (0).</div>`;
+
+      const ctx = document.getElementById('revenue-area-chart');
+      if (revenueChart) revenueChart.destroy();
+      const series = [0, 0, 0, 0, 0, totalVol];
+      revenueChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+          datasets: [
+            { label: 'Volume (₹)', data: series, borderColor: '#A38035', backgroundColor: 'rgba(181,148,73,0.45)', fill: true, tension: 0.4 },
+            { label: '20% Fee (₹)', data: series.map(v => Math.round(v * 0.2)), borderColor: '#D98245', backgroundColor: 'rgba(217,130,69,0.5)', fill: true, tension: 0.4 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { grid: { color: '#EFE6D2' } } } }
+      });
+    }
+
+    function renderProjectsTable() {
+      const q = (document.getElementById('proj-search').value || '').toLowerCase().trim();
+      const st = document.getElementById('proj-status-filter').value;
+      const list = state.projects.filter(p => (!q || [p.id, p.title, p.clientName, getEditor(p.editorId).name].some(v => String(v).toLowerCase().includes(q))) && (st === 'all' || p.status === st));
+      const tbody = document.getElementById('admin-projects-tbody');
+      if (!list.length) { tbody.innerHTML = `<tr><td colspan="7" class="px-5 py-10 text-center text-xs text-[#7A6F5D]">No projects found.</td></tr>`; return; }
+      tbody.innerHTML = list.map(p => {
+        const ed = getEditor(p.editorId);
+        return `<tr class="hover:bg-[#FCF8F0]">
+          <td class="px-5 py-3.5"><div class="font-bold">${escapeHtml(p.title)}</div><div class="text-[11px] text-[#7A6F5D]">${escapeHtml(p.clientName)} · ${escapeHtml(p.id)} · ${escapeHtml(p.date)}</div></td>
+          <td class="px-4 py-3.5 whitespace-nowrap"><div class="font-semibold">${escapeHtml(ed.name)}</div><div class="text-[11px] font-mono text-[#7A6F5D]">${escapeHtml(ed.phone || '—')}</div></td>
+          <td class="px-4 py-3.5 text-right font-semibold">${fmtINR(p.amount)}</td>
+          <td class="px-4 py-3.5 text-right font-bold text-[#A38035]">${fmtINR(p.amount * 0.2)}</td>
+          <td class="px-4 py-3.5"><button type="button" data-proof="${escapeHtml(p.id)}" class="text-xs font-semibold bg-[#F5ECDA] border border-[#DFD2B5] px-2.5 py-1 rounded-lg">${p.proofUrl ? 'View' : (p.proofName ? 'Saved' : 'None')}</button></td>
+          <td class="px-4 py-3.5"><button type="button" data-status="${escapeHtml(p.id)}" class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${p.status==='Paid'?'bg-[#E6F4EC] text-[#1F8A4C] border-[#B8DFC8]':'bg-[#FDF1E7] text-[#C86E2E] border-[#F2CFAF]'}">${p.status}</button></td>
+          <td class="px-5 py-3.5 text-right"><button type="button" data-wa="${escapeHtml(p.id)}" class="btn-wa px-3 py-1.5 rounded-lg text-xs font-semibold">WhatsApp</button></td>
+        </tr>`;
+      }).join('');
+      tbody.querySelectorAll('[data-proof]').forEach(b => b.addEventListener('click', () => openProofModal(b.dataset.proof)));
+      tbody.querySelectorAll('[data-status]').forEach(b => b.addEventListener('click', () => toggleStatus(b.dataset.status)));
+      tbody.querySelectorAll('[data-wa]').forEach(b => b.addEventListener('click', () => openWhatsAppModal(b.dataset.wa)));
+    }
+
+    function openProofModal(id) {
+      const p = state.projects.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('proof-modal-body').innerHTML = p.proofUrl
+        ? `<img src="${p.proofUrl}" alt="Payment Proof" class="max-h-80 mx-auto rounded-xl border border-[#E5D7B9] object-contain" /><a href="${p.proofUrl}" target="_blank" class="inline-block text-xs font-semibold text-[#A38035] underline">Open Full File</a>`
+        : `<div class="p-8 text-xs text-[#6D6353]">${escapeHtml(p.proofName || 'No payment proof uploaded.')}</div>`;
+      openModal('proof-modal');
+    }
+
+    function openWhatsAppModal(id) {
+      const p = state.projects.find(x => x.id === id);
+      if (!p) return;
+      const ed = getEditor(p.editorId);
+      const comm = Math.round(p.amount * 0.2);
+      const msg = `Hello ${ed.name},\nA new project has been assigned to you.\nProject: ${p.title}\nClient: ${p.clientName}\nTotal Project Amount: ${fmtINR(p.amount)}\nYour 20% Commission: ${fmtINR(comm)}\nPayment Proof: ${p.proofUrl ? window.location.origin + p.proofUrl : '[Attached Payment Proof]'}\nPlease check the project details and confirm.\nThank you,\nAurora Creative`;
+      document.getElementById('wa-editor-name').textContent = ed.name;
+      document.getElementById('wa-editor-phone').textContent = ed.phone ? '+' + ed.phone : 'No phone saved';
+      const ta = document.getElementById('wa-message-text');
+      ta.value = msg;
+      const update = () => {
+        const clean = String(ed.phone || '').replace(/\D/g, '');
+        document.getElementById('wa-send-link').href = clean ? `https://wa.me/${clean}?text=${encodeURIComponent(ta.value)}` : `https://wa.me/?text=${encodeURIComponent(ta.value)}`;
+      };
+      ta.oninput = update; update();
+      openModal('whatsapp-modal');
+    }
+
+    async function toggleStatus(id) {
+      const p = state.projects.find(x => x.id === id);
+      if (!p) return;
+      try {
+        const next = p.status === 'Paid' ? 'Pending' : 'Paid';
+        const data = await api(`/api/admin/projects/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status: next }) });
+        p.status = data.project.status;
+        renderProjectsTable(); renderPaymentsTab(); renderDashboard();
+        showToast(`${id} marked ${p.status}.`, 'info');
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    function renderEditorsGrid() {
+      const wrap = document.getElementById('admin-editors-grid');
+      if (!state.editors.length) { wrap.innerHTML = `<div class="col-span-full cream-card rounded-2xl p-10 text-center text-xs text-[#7A6F5D]">No editors yet. Click "Add Editor" or submit a project from the Client Form.</div>`; return; }
+      wrap.innerHTML = state.editors.map(e => `
+        <div class="cream-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex justify-between gap-2">
+              <div><h3 class="font-display text-base font-bold">${escapeHtml(e.name)}</h3><div class="text-xs text-[#6D6353]">${escapeHtml(e.specialty || 'Editor')}</div></div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border h-fit ${e.recommended?'bg-[#F5ECDA] text-[#8E6F2B] border-[#DEC99A]':'bg-slate-100 text-slate-600 border-slate-200'}">${e.recommended ? '★ Recommended' : escapeHtml(e.source || 'Admin')}</span>
+            </div>
+            <div class="mt-3 pt-3 border-t border-[#EFE6D2] text-xs font-mono font-medium">+${escapeHtml(e.phone || '—')}</div>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" data-edit="${escapeHtml(e.id)}" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-[#F5ECDA] border border-[#DFD2B5]">Edit</button>
+            <button type="button" data-del="${escapeHtml(e.id)}" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">Delete</button>
+          </div>
+        </div>
+      `).join('');
+      wrap.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openEditorModal(b.dataset.edit)));
+      wrap.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
+        try {
+          await api(`/api/admin/editors/${b.dataset.del}`, { method: 'DELETE' });
+          state.editors = state.editors.filter(e => e.id !== b.dataset.del);
+          renderEditorsGrid(); showToast('Editor deleted.', 'info');
+        } catch (err) { showToast(err.message, 'error'); }
+      }));
+    }
+
+    function openEditorModal(id = '') {
+      const ed = id ? state.editors.find(e => e.id === id) : null;
+      document.getElementById('editor-modal-title').textContent = ed ? 'Edit Editor' : 'Add New Editor';
+      document.getElementById('edit-editor-id').value = ed ? ed.id : '';
+      document.getElementById('ed-name').value = ed ? ed.name : '';
+      document.getElementById('ed-phone').value = ed ? ed.phone : '';
+      document.getElementById('ed-specialty').value = ed ? ed.specialty : '';
+      document.getElementById('ed-recommended').checked = ed ? Boolean(ed.recommended) : true;
+      openModal('editor-modal');
+    }
+
+    function renderPaymentsTab() {
+      const total = state.projects.reduce((s, p) => s + p.amount * 0.2, 0);
+      const paid = state.projects.filter(p => p.status === 'Paid').reduce((s, p) => s + p.amount * 0.2, 0);
+      document.getElementById('payments-summary-cards').innerHTML = `
+        <div class="sand-kpi rounded-2xl p-5"><div class="text-xs text-[#6D6353]">Total 20% Commission</div><div class="font-display text-2xl font-extrabold mt-1">${fmtINR(total)}</div></div>
+        <div class="cream-card rounded-2xl p-5"><div class="text-xs text-[#6D6353]">Paid</div><div class="font-display text-2xl font-extrabold text-[#1F8A4C] mt-1">${fmtINR(paid)}</div></div>
+        <div class="cream-card rounded-2xl p-5"><div class="text-xs text-[#6D6353]">Pending</div><div class="font-display text-2xl font-extrabold text-[#D98245] mt-1">${fmtINR(total - paid)}</div></div>
+      `;
+      const tbody = document.getElementById('payments-tbody');
+      if (!state.projects.length) { tbody.innerHTML = `<tr><td colspan="7" class="px-5 py-10 text-center text-xs text-[#7A6F5D]">No payment records yet (₹0).</td></tr>`; return; }
+      tbody.innerHTML = state.projects.map(p => `<tr>
+        <td class="px-5 py-3.5 font-mono text-xs">${escapeHtml(p.id)}</td>
+        <td class="px-4 py-3.5 text-xs">${escapeHtml(getEditor(p.editorId).name)}</td>
+        <td class="px-4 py-3.5 text-xs">${escapeHtml(p.title)}</td>
+        <td class="px-4 py-3.5 text-right font-semibold">${fmtINR(p.amount)}</td>
+        <td class="px-4 py-3.5 text-right font-bold text-[#A38035]">${fmtINR(p.amount * 0.2)}</td>
+        <td class="px-4 py-3.5 text-xs font-bold ${p.status==='Paid'?'text-[#1F8A4C]':'text-[#D98245]'}">${p.status}</td>
+        <td class="px-5 py-3.5 text-right"><button type="button" data-ptog="${escapeHtml(p.id)}" class="text-xs font-semibold bg-[#F5ECDA] border border-[#DFD2B5] px-2.5 py-1 rounded-lg">Mark ${p.status==='Paid'?'Pending':'Paid'}</button></td>
+      </tr>`).join('');
+      tbody.querySelectorAll('[data-ptog]').forEach(b => b.addEventListener('click', () => toggleStatus(b.dataset.ptog)));
+    }
+
+    function exportCSV() {
+      const headers = ['ID', 'Date', 'Client', 'Editor', 'Phone', 'Project', 'Amount', 'Commission 20%', 'Status'];
+      const rows = state.projects.map(p => {
+        const e = getEditor(p.editorId);
+        return [p.id, p.date, p.clientName, e.name, e.phone, p.title, p.amount, Math.round(p.amount * 0.2), p.status].map(v => `"${String(v).replace(/"/g,'""')}"`).join(',');
+      });
+      const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'aurora-commissions.csv'; a.click();
+    }
+
+    function bindEvents() {
+      document.getElementById('open-admin-login-btn').addEventListener('click', () => { if (state.token) { showScreen('admin'); loadAdminData(); } else showScreen('login'); });
+      document.getElementById('back-to-client-btn').addEventListener('click', () => showScreen('client'));
+      document.getElementById('sidebar-client-view-btn').addEventListener('click', () => showScreen('client'));
+      document.getElementById('admin-logout-btn').addEventListener('click', () => { state.token = ''; localStorage.removeItem(TOKEN_KEY); showScreen('client'); showToast('Logged out.', 'info'); });
+      document.querySelectorAll('[data-admin-nav]').forEach(b => b.addEventListener('click', () => switchAdminTab(b.dataset.adminNav)));
+      document.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.closeModal)));
+      document.getElementById('client-mode-select').addEventListener('click', () => setClientEditorMode('select'));
+      document.getElementById('client-mode-new').addEventListener('click', () => setClientEditorMode('new'));
+      document.getElementById('proj-search').addEventListener('input', renderProjectsTable);
+      document.getElementById('proj-status-filter').addEventListener('change', renderProjectsTable);
+      document.getElementById('export-csv-btn').addEventListener('click', exportCSV);
+      document.getElementById('open-add-editor-btn').addEventListener('click', () => openEditorModal(''));
+      document.getElementById('client-print-receipt-btn').addEventListener('click', () => window.print());
+      document.getElementById('wa-copy-btn').addEventListener('click', () => navigator.clipboard?.writeText(document.getElementById('wa-message-text').value).then(() => showToast('Copied!', 'info')));
+
+      document.getElementById('c-proof-input').addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        state.uploadedProofName = f.name;
+        document.getElementById('c-proof-filename').textContent = f.name;
+        document.getElementById('c-proof-preview-wrap').classList.remove('hidden');
+        const reader = new FileReader();
+        reader.onload = ev => {
+          state.uploadedProofDataUrl = ev.target.result;
+          const thumb = document.getElementById('c-proof-thumb');
+          if (f.type.startsWith('image/')) { thumb.src = ev.target.result; thumb.classList.remove('hidden'); }
+          else thumb.classList.add('hidden');
+        };
+        reader.readAsDataURL(f);
+      });
+      document.getElementById('c-proof-remove').addEventListener('click', () => {
+        document.getElementById('c-proof-input').value = ''; state.uploadedProofName = ''; state.uploadedProofDataUrl = '';
+        document.getElementById('c-proof-preview-wrap').classList.add('hidden');
+      });
+
+      document.getElementById('client-submit-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('c-submit-btn');
+        btn.disabled = true;
+        try {
+          const payload = {
+            clientName: document.getElementById('c-client-name').value.trim(),
+            editorId: state.clientEditorMode === 'select' ? document.getElementById('client-editor-select').value : '',
+            newEditorName: state.clientEditorMode === 'new' ? document.getElementById('client-new-editor-name').value.trim() : '',
+            newEditorPhone: state.clientEditorMode === 'new' ? document.getElementById('client-new-editor-phone').value.trim() : '',
+            title: document.getElementById('c-project-title').value.trim(),
+            details: document.getElementById('c-project-desc').value.trim(),
+            amount: Number(document.getElementById('c-amount').value),
+            proofName: state.uploadedProofName,
+            proofDataUrl: state.uploadedProofDataUrl
+          };
+          const { receipt } = await api('/api/projects', { method: 'POST', body: JSON.stringify(payload) });
+          document.getElementById('client-receipt-summary').innerHTML = `
+            <div class="flex justify-between"><span>Receipt ID</span><strong class="font-mono">${escapeHtml(receipt.id)}</strong></div>
+            <div class="flex justify-between"><span>Editor</span><strong>${escapeHtml(receipt.editorName)}</strong></div>
+            <div class="flex justify-between"><span>Project</span><strong>${escapeHtml(receipt.title)}</strong></div>
+            <div class="flex justify-between"><span>Amount</span><strong>${fmtINR(receipt.amount)}</strong></div>
+          `;
+          document.getElementById('receipt-printable').innerHTML = document.getElementById('client-receipt-summary').outerHTML;
+          e.target.reset(); state.uploadedProofName = ''; state.uploadedProofDataUrl = '';
+          document.getElementById('c-proof-preview-wrap').classList.add('hidden');
+          document.getElementById('client-form-wrapper').classList.add('hidden');
+          document.getElementById('client-success-wrapper').classList.remove('hidden');
+          showToast('Project submitted!', 'success');
+        } catch (err) { showToast(err.message, 'error'); }
+        btn.disabled = false;
+      });
+
+      document.getElementById('client-submit-another-btn').addEventListener('click', () => {
+        document.getElementById('client-success-wrapper').classList.add('hidden');
+        document.getElementById('client-form-wrapper').classList.remove('hidden');
+        loadPublicEditors();
+      });
+
+      document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          const data = await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ email: document.getElementById('login-email').value.trim(), password: document.getElementById('login-password').value }) });
+          state.token = data.token;
+          localStorage.setItem(TOKEN_KEY, state.token);
+          showScreen('admin');
+          loadAdminData();
+          showToast('Logged in!', 'success');
+        } catch (err) { showToast(err.message, 'error'); }
+      });
+
+      document.getElementById('editor-modal-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('edit-editor-id').value;
+        const body = { name: document.getElementById('ed-name').value.trim(), phone: document.getElementById('ed-phone').value.trim(), specialty: document.getElementById('ed-specialty').value.trim(), recommended: document.getElementById('ed-recommended').checked };
+        try {
+          if (id) {
+            const { editor } = await api(`/api/admin/editors/${id}`, { method: 'PUT', body: JSON.stringify(body) });
+            const idx = state.editors.findIndex(x => x.id === id);
+            if (idx >= 0) state.editors[idx] = editor;
+          } else {
+            const { editor } = await api('/api/admin/editors', { method: 'POST', body: JSON.stringify(body) });
+            state.editors.push(editor);
+          }
+          closeModal('editor-modal'); renderEditorsGrid(); showToast('Editor saved!', 'success');
+        } catch (err) { showToast(err.message, 'error'); }
+      });
+
+      document.getElementById('send-otp-btn').addEventListener('click', async () => {
+        const email = document.getElementById('new-admin-email').value.trim();
+        try {
+          const data = await api('/api/admin/email/send-otp', { method: 'POST', body: JSON.stringify({ email }) });
+          document.getElementById('otp-verify-box').classList.remove('hidden');
+          showToast(data.message || 'OTP sent to your email!', 'info');
+        } catch (err) { showToast(err.message, 'error'); }
+      });
+
+      document.getElementById('verify-otp-btn').addEventListener('click', async () => {
+        const otp = document.getElementById('otp-code-input').value.trim();
+        try {
+          const data = await api('/api/admin/email/verify-otp', { method: 'POST', body: JSON.stringify({ otp }) });
+          state.adminEmail = data.email;
+          if (data.token) { state.token = data.token; localStorage.setItem(TOKEN_KEY, state.token); }
+          document.getElementById('settings-current-email').textContent = state.adminEmail;
+          document.getElementById('header-admin-email').textContent = state.adminEmail;
+          document.getElementById('new-admin-email').value = '';
+          document.getElementById('otp-code-input').value = '';
+          document.getElementById('otp-verify-box').classList.add('hidden');
+          showToast(data.message || 'Email verified!', 'success');
+        } catch (err) { showToast(err.message, 'error'); }
+      });
+
+      document.getElementById('change-password-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const currentPassword = document.getElementById('old-password').value;
+        const newPassword = document.getElementById('new-password').value;
+        const confirmPassword = document.getElementById('confirm-password').value;
+        if (newPassword !== confirmPassword) { showToast('Passwords do not match.', 'error'); return; }
+        try {
+          const data = await api('/api/admin/password/change', { method: 'POST', body: JSON.stringify({ currentPassword, newPassword }) });
+          e.target.reset();
+          showToast(data.message || 'Password updated!', 'success');
+        } catch (err) { showToast(err.message, 'error'); }
+      });
+    }
+
+    function init() {
+      document.getElementById('admin-today-date').textContent = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      bindEvents();
+      loadPublicEditors();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
